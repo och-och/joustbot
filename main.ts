@@ -33,7 +33,7 @@ function startBot(token: string) {
 		const result = InlineQueryResultBuilder
 			.article("id-3", "Joust!", { reply_markup: keyboard })
 			.text("I want to joust!")
-		ctx.answerInlineQuery([result], { cache_time: 2, is_personal: true })
+		ctx.answerInlineQuery([result], { cache_time: 2, is_personal: true }).catch()
 	})
 
 	bot.callbackQuery(/joust-accept:(?<user_name>.+)/, async ctx => {
@@ -46,11 +46,18 @@ function startBot(token: string) {
 
 
 		const bob = ctx.from.first_name
+		if (alice === bob) {
+			ctx.editMessageText([
+				`${bob} challenges ${pickRandom(["themselves", "themself"])}!`,
+				pickRandom([`and loses.`, `and wins!!`])
+			].join("\n")).catch()
+			return
+		}
 		const winner = pickRandom([alice, bob])
 		ctx.editMessageText([
 			`${bob} challenges ${alice}!`,
 			`${winner} win!!`
-		].join("\n"))
+		].join("\n")).catch()
 	})
 
 	bot.start()
